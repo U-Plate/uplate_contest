@@ -9,6 +9,7 @@ import { resolve } from 'path'
   export default defineConfig({
     plugins: [react()],
     root,
+    envDir: resolve(__dirname),
     publicDir: resolve(__dirname, 'public'),
     resolve: {
       alias: {

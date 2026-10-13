@@ -3,8 +3,14 @@ import { useWebHaptics } from "web-haptics/react";
 import { useContests } from "../ContestsContext";
 import { useContestIdParam } from "../useContestIdParam.js";
 import { firstName } from "../referrerName.js";
+import { getAppStoreLink } from "../appLinks.js";
+import ActionButton from "./ActionButton.jsx";
 import BrandHeader from "./BrandHeader.jsx";
 import CardFooter from "./CardFooter.jsx";
+import { DownloadIcon } from "./Icons.jsx";
+import ContestSignInButtons from "./ContestSignInButtons.jsx";
+import { useContestSignIn } from "../useContestSignIn.js";
+import { readPendingAction } from "../oauthFlow.js";
 
 function formatDate(date) {
   return new Date(date).toLocaleDateString(undefined, {
@@ -21,12 +27,11 @@ export default function ReferrerCard() {
 
   const [contest, setContest] = useState(null);
   const [contestLoaded, setContestLoaded] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [instagram, setInstagram] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const draft = readPendingAction(sessionStorage);
+  const currentDraft = draft?.kind === "refer" && draft?.contestId === contestId ? draft : null;
+  const [name, setName] = useState(currentDraft?.name || "");
+  const [instagram, setInstagram] = useState(currentDraft?.instagram || "");
   const [error, setError] = useState(null);
-  const [referralLink, setReferralLink] = useState(null);
   const [copyState, setCopyState] = useState("idle");
 
   useEffect(() => {
@@ -52,39 +57,27 @@ export default function ReferrerCard() {
     // Only refetch when the contest changes
   }, [contestId]);
 
-  async function handleSubmit() {
+  const signIn = useContestSignIn("refer", contestId, async (action) => {
+    const handle = action.instagram.trim().replace(/^@/, "");
+    const email = await createReferrer(action.contestId, action.name.trim(), handle);
+    trigger("medium");
+    const params = new URLSearchParams({
+      contestId: action.contestId,
+      referredBy: email,
+      ref: firstName(action.name),
+    });
+    return `${window.location.origin}/?${params}`;
+  });
+  const submitting = signIn.busy;
+  const referralLink = signIn.completed?.result;
+
+  function handleSubmit(provider) {
     setError(null);
-    if (!name.trim()) {
-      setError("Please enter your name.");
+    if (!name.trim() || !instagram.trim().replace(/^@/, "")) {
+      setError("Please enter your name and Instagram handle.");
       return;
     }
-    if (!email.trim()) {
-      setError("Please enter an email.");
-      return;
-    }
-    if (!instagram.trim()) {
-      setError("Please enter your Instagram handle.");
-      return;
-    }
-    setSubmitting(true);
-    try {
-      const handle = instagram.trim().replace(/^@/, "");
-      await createReferrer(contestId, email.trim(), name.trim(), handle);
-      trigger("medium");
-      // `ref` is display-only — it greets the viewer by the referrer's first
-      // name. Attribution still runs entirely off `referredBy`.
-      const link = `${window.location.origin}/?contestId=${encodeURIComponent(
-        contestId,
-      )}&referredBy=${encodeURIComponent(email.trim())}&ref=${encodeURIComponent(
-        firstName(name),
-      )}`;
-      setReferralLink(link);
-    } catch (err) {
-      console.error(err);
-      setError("Failed to sign up as a referrer. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
+    signIn.signIn(provider, { name, instagram });
   }
 
   async function handleCopy() {
@@ -133,6 +126,8 @@ export default function ReferrerCard() {
             )}
             <input
               type="text"
+              aria-label="Your name"
+              autoComplete="name"
               className="contest-input"
               placeholder="Your name"
               value={name}
@@ -141,43 +136,28 @@ export default function ReferrerCard() {
               disabled={submitting}
             />
             <input
-              type="email"
-              className="contest-input"
-              placeholder="Your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onClick={() => trigger("light")}
-              disabled={submitting}
-            />
-            <input
               type="text"
               className="contest-input"
+              aria-label="Instagram handle"
               placeholder="Instagram handle"
               value={instagram}
               onChange={(e) => setInstagram(e.target.value)}
               onClick={() => trigger("light")}
               disabled={submitting}
             />
-            {error && (
+            {(error || signIn.error) && (
               <p className="contest-error" role="alert">
-                {error}
+                {error || signIn.error}
               </p>
             )}
-            <button
-              className="contest-button"
-              onClick={handleSubmit}
-              disabled={submitting}
-              aria-busy={submitting}
-            >
-              {submitting ? (
-                <>
-                  <div className="spinner" role="img" aria-label="Signing up" />
-                  Signing up...
-                </>
-              ) : (
-                "Sign up to refer"
-              )}
-            </button>
+            <p className="contest-warning">Sign in to create your referral link.</p>
+            <ContestSignInButtons
+              busy={submitting}
+              onSignIn={handleSubmit}
+              popupBlocked={signIn.popupBlocked}
+              onContinueInTab={signIn.continueInTab}
+              disabled={!contest?.id}
+            />
           </>
         ) : (
           <>
@@ -204,6 +184,17 @@ export default function ReferrerCard() {
           </>
         )}
       </section>
+
+      <div className="actions">
+        <ActionButton
+          href={getAppStoreLink()}
+          label="Get the UPlate app"
+          icon={DownloadIcon}
+          variant="secondary"
+          external
+        />
+      </div>
+
       <CardFooter />
     </article>
   );

@@ -26,6 +26,22 @@
     "Segoe UI", Roboto, sans-serif;
   --font-display:
     "Fraunces", "Georgia", ui-serif, serif;
+  /* Provider sign-in buttons. These are fixed by Google's and Apple's brand
+     guidelines, not by the UPlate palette — Google requires the color "G" on a
+     white/neutral fill with a #747775 stroke, Apple allows only a black or
+     white button. Don't re-theme them. */
+  --g-fill: #ffffff;
+  --g-fill-hover: #f2f2f2;
+  --g-stroke: #747775;
+  --g-text: #1f1f1f;
+  --g-font: "Google Sans", "Roboto", ui-sans-serif, system-ui, sans-serif;
+  --a-fill: #000000;
+  --a-fill-hover: #1c1c1e;
+  --a-text: #ffffff;
+  --a-font:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", ui-sans-serif, sans-serif;
+
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -475,11 +491,146 @@ a {
   font-weight: 500;
 }
 
+/* ============ OAuth sign-in buttons (contest join / friend & referral links) ============ */
+
+.oauth-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Deliberately colorless: each brand dictates its own fill, stroke, text color
+   and typeface in the variants below. Both buttons stay the same size so
+   neither provider is less prominent than the other. */
+.oauth-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px; /* Google spec: 10px between the "G" and the label */
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  /* 14px stays under half the 48px height — Apple caps radius at 50% */
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.oauth-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.oauth-button svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+/* Apple's mark is taller than it is wide, so at a matched 18px box it reads
+   smaller than the square "G". 20px evens the two out optically. */
+.oauth-button--apple svg {
+  width: 20px;
+  height: 20px;
+}
+
+.oauth-button--google {
+  background-color: var(--g-fill);
+  color: var(--g-text);
+  border-color: var(--g-stroke);
+  font-family: var(--g-font);
+}
+
+.oauth-button--google:hover:not(:disabled) {
+  background-color: var(--g-fill-hover);
+}
+
+.oauth-button--apple {
+  background-color: var(--a-fill);
+  color: var(--a-text);
+  font-family: var(--a-font);
+}
+
+.oauth-button--apple:hover:not(:disabled) {
+  background-color: var(--a-fill-hover);
+}
+
+.oauth-buttons--pitch .oauth-button {
+  padding: 15px 32px;
+  border-radius: var(--radius-pill);
+  font-size: 16px;
+}
+
+/* The signing-in spinner stands in for the brand mark, so it has to occupy the
+   same 18px box — the page-level .spinner is 56px and would resize the button. */
+.oauth-button .spinner {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+  border-top-color: currentColor;
+  border-left-color: transparent;
+}
+
 .contest-dates {
   margin: 0;
   color: var(--ink-muted);
   font-size: 13px;
   font-weight: 500;
+}
+
+/* ============ Contest join confirmation ============ */
+
+.join-success {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 0 4px;
+  text-align: center;
+}
+
+.join-success__mark {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--deep-navy);
+  color: #ffffff;
+  box-shadow: 0 12px 24px -12px rgba(58, 76, 126, 0.65);
+}
+
+.join-success__mark svg {
+  width: 28px;
+  height: 28px;
+}
+
+.join-success__title {
+  margin: 18px 0 0;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.join-success__message {
+  max-width: 30ch;
+  margin: 10px 0 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.join-success__action {
+  width: 100%;
+  margin-top: 24px;
 }
 
 /* ============ Contest tile + spinner ============ */

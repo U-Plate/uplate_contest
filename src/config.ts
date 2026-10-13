@@ -11,9 +11,9 @@ const TEST_LOCAL = false;
  * Base URL for the API server.
  * Only used when USE_API is true.
  */
-export const API_BASE_URL = TEST_LOCAL
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (TEST_LOCAL
     ? "http://localhost:8787"
-    : "https://boilerbites.com";
+    : "https://boilerbites.com");
 
 /** School identifier used as the path prefix for all API requests. */
 export const SCHOOL = "purdue";

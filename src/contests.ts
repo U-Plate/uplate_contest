@@ -32,20 +32,20 @@ export const contestsApi = {
     return fromApi(data);
   },
 
-  joinContest: async (id: string, email: string, referredByEmail?: string) => {
-    const params = new URLSearchParams({ contestId: id, contestantEmail: email });
+  joinContest: async (id: string, referredByEmail?: string) => {
+    const params = new URLSearchParams({ contestId: id });
     if (referredByEmail) params.set("referredByEmail", referredByEmail);
-    await api.post(`/contests/joinContest?${params.toString()}`, {});
+    await api.postAuthenticated(`/contests/joinContest?${params.toString()}`, {});
   },
 
   createReferrer: async (
     id: string,
-    email: string,
     name: string,
     instagramHandle: string,
   ) => {
-    const params = new URLSearchParams({ contestId: id, email, name, instagramHandle });
-    await api.post(`/contests/createReferrer?${params.toString()}`, {});
+    const params = new URLSearchParams({ contestId: id, name, instagramHandle });
+    const result = await api.postAuthenticated<{ email: string }>(`/contests/createReferrer?${params.toString()}`, {});
+    return result.email;
   },
 
 };

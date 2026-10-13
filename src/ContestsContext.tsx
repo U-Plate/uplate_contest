@@ -1,5 +1,5 @@
 
-import { Contest } from "./constants";
+import type { Contest } from "./constants";
 import { contestsApi } from "./contests";
 import React, { createContext, useContext,  type ReactNode } from 'react';
 
@@ -8,8 +8,8 @@ import React, { createContext, useContext,  type ReactNode } from 'react';
 interface ContestsContextType {
 
   getContestById: (id: string) => Promise<Contest | undefined>;
-  joinContest: (id: string, email: string, referredByEmail?: string) => Promise<void>;
-  createReferrer: (id: string, email: string, name: string, instagramHandle: string) => Promise<void>;
+  joinContest: (id: string, referredByEmail?: string) => Promise<void>;
+  createReferrer: (id: string, name: string, instagramHandle: string) => Promise<string>;
 }
 
 const ContestsContext = createContext<ContestsContextType | undefined>(undefined);
@@ -22,12 +22,12 @@ const ApiContestsProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return contest;
   };
 
-  const joinContest = async (id: string, email: string, referredByEmail?: string) => {
-    await contestsApi.joinContest(id, email, referredByEmail);
+  const joinContest = async (id: string, referredByEmail?: string) => {
+    await contestsApi.joinContest(id, referredByEmail);
   }
 
-  const createReferrer = async (id: string, email: string, name: string, instagramHandle: string) => {
-    await contestsApi.createReferrer(id, email, name, instagramHandle);
+  const createReferrer = async (id: string, name: string, instagramHandle: string) => {
+    return contestsApi.createReferrer(id, name, instagramHandle);
   }
 
 

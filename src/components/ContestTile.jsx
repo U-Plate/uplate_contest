@@ -2,55 +2,26 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useWebHaptics } from "web-haptics/react";
 import { useContests } from "../ContestsContext";
+import ActionButton from "./ActionButton.jsx";
 import ReferralPitch from "./ReferralPitch.jsx";
+import { CheckIcon, DownloadIcon } from "./Icons.jsx";
 import { firstName } from "../referrerName.js";
+import { getAppStoreLink } from "../appLinks.js";
+
+import ContestSignInButtons from "./ContestSignInButtons.jsx";
+import { useContestSignIn } from "../useContestSignIn.js";
 
 export default function ContestTile({ contestId, onLoaded }) {
   const [contest, setContest] = useState(null);
-  const [email, setEmail] = useState("");
-  const [joining, setJoining] = useState(false);
-  const [joinError, setJoinError] = useState(null);
   const { getContestById, joinContest } = useContests();
   const { trigger } = useWebHaptics();
   const [searchParams] = useSearchParams();
   const referredBy = searchParams.get("referredBy") || undefined;
   const referrerName = firstName(searchParams.get("ref"));
-  const APP_STORE_IOS = "https://apps.apple.com/us/app/uplate/id6752828206";
-  const APP_STORE_ANDROID =
-    "https://play.google.com/store/apps/details?id=com.njr.boilerFuel";
-
-  function isAndroid() {
-    const ua = navigator.userAgent || navigator.vendor || window.opera;
-    return /android/i.test(ua);
-  }
-
-  async function enterContest() {
-    setJoinError(null);
-    if (!email) {
-      setJoinError(
-        contest?.type === "referral"
-          ? "Please enter an email to continue."
-          : "Please enter an email to join the contest.",
-      );
-      return;
-    }
-    setJoining(true);
-    try {
-      await joinContest(contestId, email.trim(), referredBy);
-      trigger("medium");
-      const storeLink = isAndroid() ? APP_STORE_ANDROID : APP_STORE_IOS;
-      window.open(storeLink, "_blank");
-    } catch (err) {
-      console.error(err);
-      setJoinError(
-        contest?.type === "referral"
-          ? "Something went wrong. Please try again."
-          : "Failed to join contest. Please try again.",
-      );
-    } finally {
-      setJoining(false);
-    }
-  }
+  const signIn = useContestSignIn("join", contestId, async (action) => {
+    await joinContest(action.contestId, action.referredBy);
+    trigger("medium");
+  });
   useEffect(() => {
     let mounted = true;
     setContest(null);
@@ -89,6 +60,25 @@ export default function ContestTile({ contestId, onLoaded }) {
           <div className="spinner" role="img" aria-label="Loading" />
           <p className="loading-label">Loading contest…</p>
         </div>
+      ) : signIn.completed ? (
+        <div className="join-success">
+          <span className="join-success__mark" aria-hidden="true">
+            <CheckIcon />
+          </span>
+          <h2 className="join-success__title">You're in!</h2>
+          <p className="join-success__message">
+            Download the UPlate app and sign in with the same account to finish joining.
+          </p>
+          <div className="actions join-success__action">
+            <ActionButton
+              href={getAppStoreLink()}
+              label="Download the UPlate app"
+              icon={DownloadIcon}
+              variant="primary"
+              external
+            />
+          </div>
+        </div>
       ) : (
         <>
           {isReferral ? (
@@ -99,42 +89,32 @@ export default function ContestTile({ contestId, onLoaded }) {
               <p className="contest-desc">{contest.description}</p>
             </>
           )}
-          <input
-            type="email"
-            className="contest-input"
-            placeholder={isReferral ? "Your email" : "Enter your email to enter"}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            onClick={() => trigger("light")}
-            disabled={joining}
-          />
-          {joinError && (
+          {signIn.error && (
             <p className="contest-error" role="alert">
-              {joinError}
+              {signIn.error}
             </p>
           )}
           <p className="contest-warning">
-            {isReferral
-              ? "Use this same email in the app."
-              : "Use the same email when making an account on the app!"}
+            Sign in with the account you'll use in the UPlate app. Apple Hide My Email works too.
           </p>
-          <button
-            className={`contest-button${isReferral ? " contest-button--pitch" : ""}`}
-            onClick={enterContest}
-            disabled={joining}
-            aria-busy={joining}
-          >
-            {joining ? (
-              <>
-                <div className="spinner" role="img" aria-label="Joining" />
-                {isReferral ? "Opening…" : "Joining…"}
-              </>
-            ) : isReferral ? (
-              "Get the free app"
-            ) : (
-              "Enter Contest"
-            )}
-          </button>
+          <ContestSignInButtons
+            busy={signIn.busy}
+            onSignIn={(provider) => signIn.signIn(provider, { referredBy })}
+            popupBlocked={signIn.popupBlocked}
+            onContinueInTab={signIn.continueInTab}
+            disabled={!contest.id}
+          />
+          {!isReferral && (
+            <div className="actions">
+              <ActionButton
+                href={getAppStoreLink()}
+                label="Get the UPlate app"
+                icon={DownloadIcon}
+                variant="secondary"
+                external
+              />
+            </div>
+          )}
         </>
       )}
     </section>
