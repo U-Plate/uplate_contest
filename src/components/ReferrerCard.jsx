@@ -187,15 +187,17 @@ export default function ReferrerCard() {
         )}
       </section>
 
-      <div className="actions">
-        <ActionButton
-          href={getAppStoreLink()}
-          label="Get the UPlate app"
-          icon={DownloadIcon}
-          variant="secondary"
-          external
-        />
-      </div>
+      {signIn.completed && (
+        <div className="actions">
+          <ActionButton
+            href={getAppStoreLink()}
+            label="Get the UPlate app"
+            icon={DownloadIcon}
+            variant="secondary"
+            external
+          />
+        </div>
+      )}
 
       <CardFooter />
     </article>

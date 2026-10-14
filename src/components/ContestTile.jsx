@@ -72,7 +72,7 @@ export default function ContestTile({ contestId, onLoaded }) {
           <div className="actions join-success__action">
             <ActionButton
               href={getAppStoreLink()}
-              label="Download the UPlate app"
+              label="Get the UPlate app"
               icon={DownloadIcon}
               variant="primary"
               external
@@ -95,7 +95,7 @@ export default function ContestTile({ contestId, onLoaded }) {
             </p>
           )}
           <p className="contest-warning">
-            Sign in with the account you'll use in the UPlate app. Apple Hide My Email works too.
+            Sign in with the account you'll use in the UPlate app.
           </p>
           <ContestSignInButtons
             busy={signIn.busy}
@@ -106,17 +106,6 @@ export default function ContestTile({ contestId, onLoaded }) {
             onRetryApple={signIn.retryApple}
             disabled={!contest.id}
           />
-          {!isReferral && (
-            <div className="actions">
-              <ActionButton
-                href={getAppStoreLink()}
-                label="Get the UPlate app"
-                icon={DownloadIcon}
-                variant="secondary"
-                external
-              />
-            </div>
-          )}
         </>
       )}
     </section>
