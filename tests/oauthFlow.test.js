@@ -48,3 +48,11 @@ test("simultaneous redirect resumes make one write, and a failed write can retry
   assert.equal(await submitOnce(failedAction, user, submit), "saved");
   assert.equal(calls, 2);
 });
+
+// Competition invitations must survive the same mobile OAuth redirect as contests.
+test("competition redirect preserves campus and competition identity", () => {
+  const values = new Map();
+  const storage = { setItem: (k, v) => values.set(k, v), getItem: k => values.get(k), removeItem: k => values.delete(k) };
+  savePendingAction(storage, { kind: "competition", contestId: "purdue:campus-id", provider: "google" }, 1000);
+  assert.equal(readPendingAction(storage, 1001).contestId, "purdue:campus-id");
+});

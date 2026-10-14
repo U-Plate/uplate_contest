@@ -22,7 +22,7 @@ export function readPendingAction(storage, now = Date.now()) {
   if (!raw) return null;
   try {
     const action = JSON.parse(raw);
-    if (!["join", "refer"].includes(action.kind) ||
+    if (!["join", "refer", "competition"].includes(action.kind) ||
         !["google", "apple"].includes(action.provider) ||
         typeof action.contestId !== "string" ||
         !Number.isFinite(action.startedAt) ||

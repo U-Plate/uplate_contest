@@ -6,8 +6,8 @@ import { resolve } from 'path'
   const root = resolve(__dirname, 'src')
   const outDir = resolve(__dirname, 'dist')
   // https://vite.dev/config/
-  export default defineConfig({
-    plugins: [react()],
+  export default defineConfig(({ mode }) => ({
+    plugins: [react(), { name: "competition-page-title", transformIndexHtml(html) { return mode === "competition" ? html.replace("Contest · UPlate", "Campus Competition · UPlate").replace('content="UPlate Contest"', 'content="Join your campus competition on UPlate. Track meals, hit your goals, and compete for prizes."') : html; } }],
     root,
     envDir: resolve(__dirname),
     publicDir: resolve(__dirname, 'public'),
@@ -27,4 +27,4 @@ import { resolve } from 'path'
         },
       },
     },
-});
+}));

@@ -15,14 +15,14 @@ const app = initializeApp({
   messagingSenderId: "29513962283",
   projectId: "boilerfuel-hello-world",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ||
-    (import.meta.env.DEV ? "boilerfuel-hello-world.firebaseapp.com" : "contest.u-plate.com"),
+    (import.meta.env.DEV ? "boilerfuel-hello-world.firebaseapp.com" : (import.meta.env.MODE === "competition" || window.location.hostname === "competition.u-plate.com" ? window.location.hostname : "contest.u-plate.com")),
   storageBucket: "boilerfuel-hello-world.firebasestorage.app",
 });
 export const auth = getAuth(app);
 
 const appleSignIn = createAppleSignIn({
   clientId: import.meta.env.VITE_APPLE_SERVICES_ID || "com.nrj.uplate.signin",
-  redirectURI: import.meta.env.VITE_APPLE_REDIRECT_URI || "https://contest.u-plate.com/",
+  redirectURI: import.meta.env.VITE_APPLE_REDIRECT_URI || (import.meta.env.MODE === "competition" || window.location.hostname === "competition.u-plate.com" ? `${window.location.origin}/` : "https://contest.u-plate.com/"),
   crypto: window.crypto,
   loadSdk: loadAppleSdk,
   exchange: async ({ idToken, rawNonce }) => {

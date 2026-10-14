@@ -8,3 +8,5 @@ dist
 .env.local
 .env.*.local
 .firebase
+
+dist-competition
