@@ -5,13 +5,25 @@ UPlate and use the same provider account. Website entries are attached to the
 verified Firebase UID; Apple Hide My Email works without asking for a second
 email address. Referral signup uses the verified provider email too.
 
-Desktop uses a popup opened directly from a button click. Mobile uses a redirect
-and saves the contest, referral attribution, and referrer form answers in
-sessionStorage before leaving. The returning page resumes the pending write once.
-Popup blocking offers an explicit "Continue sign-in in this tab" action. Known
+Apple sign-in uses Apple's JavaScript SDK in popup mode on both phones and
+desktop. Safari can show Apple's native confirmation sheet over the contest
+page; other browsers can show an Apple popup. The result is exchanged with
+Firebase using `signInWithCredential`, preserving the same Firebase identity.
+Apple never uses Firebase's `/__/auth/handler` intermediary in this new flow.
+
+Google still uses a directly opened popup on desktop and a Firebase redirect on
+mobile, saving the contest and referral context in sessionStorage first. Known
 social-app browsers show instructions to open Safari/Chrome and a copy-link
-button. Browser detection is a heuristic, not a guarantee that every embedded
-browser can be recognized or escaped automatically.
+button. Google popup blocking offers a redirect fallback; Apple popup blocking
+asks the user to allow popups or use an external browser, rather than falling
+back to the unwanted Firebase handler.
+
+Apple's SDK and SHA-256 nonce are prepared before the button is enabled. The
+popup opens synchronously from the click, avoiding loss of browser user
+activation. Every attempt has fresh random state and nonce. State is checked
+before the credential exchange, and Firebase validates Apple's signed token and
+the raw nonce. Tokens and nonces are neither logged nor saved in browser storage.
+A failed script load has an explicit retry; cancelling never creates an entry.
 
 ## Required setup before shipping
 
@@ -87,24 +99,40 @@ Add `https://contest.u-plate.com` as an authorized JavaScript origin where
 applicable. Keep existing app/Firebase origins and redirect URIs. Verify the
 consent screen publishing status and allowed users if the client is in testing.
 
-### 4. Apple Developer settings
+### 4. Apple Developer settings for the direct flow
 
-In Apple Developer → Certificates, Identifiers & Profiles:
+Use the existing website Services ID **com.nrj.uplate.signin**. In Apple
+Developer → Certificates, Identifiers & Profiles → Identifiers → Services IDs,
+open that identifier, enable Sign in with Apple, and click Configure.
 
-- Use a Services ID enabled for Sign in with Apple for the website.
-- Associate it with the **same primary App ID as UPlate's iOS app**, under the
-  same Apple developer team, so website and native sign-in represent the same
-  identity.
-- Add `contest.u-plate.com` as a website domain.
-- Add `https://contest.u-plate.com/__/auth/handler` as a return URL. Keep the
-  existing Firebase handler URL too if other clients still use it.
+- Keep its association with the same primary App ID as UPlate's iOS app,
+  under the same Apple developer team. Do not create a new Services ID for this
+  change; preserving the existing identifier avoids splitting account identities.
+- Keep `contest.u-plate.com` as an authorized website domain.
+- **Add this exact Return URL: `https://contest.u-plate.com/`**, including the
+  trailing slash. Apple's SDK uses `usePopup: true`, so authorization returns
+  to the initiating page's JavaScript rather than a Firebase callback page.
+  The registered Return URL is still required for Apple's client configuration.
+- Keep `https://contest.u-plate.com/__/auth/handler` and any other existing
+  return URLs while old deployed clients still use them.
+- Save the configuration (Done → Continue → Save).
 
-In Firebase Authentication → Apple, confirm the corresponding Services ID, Team
-ID, Key ID, and private key are configured. Enter the key through the console;
-do not put it in website code, environment files, documentation, or git. If
-sending contest reminder emails to relay addresses, register the actual email
-sender/domain with Apple's private email relay and configure the required email
-authentication. Register Firebase's sender too if using Firebase auth emails.
+In Firebase Authentication → Apple, keep the Services ID
+`com.nrj.uplate.signin`, existing Team ID, Key ID, and private key. No new private
+key is needed for this frontend change. Keys remain in the console, never in
+frontend files. The Apple ID token is exchanged for the same Firebase account,
+so contest matching and the existing native Apple sign-in continue to use it.
+
+The production build defaults to that Services ID and Return URL. Optional
+`VITE_APPLE_SERVICES_ID` and `VITE_APPLE_REDIRECT_URI` overrides are documented
+in `.env.example`; any override must also be registered with Apple and use the
+appropriate Firebase provider configuration. For staging, register its HTTPS
+Return URL on the same Services ID. Test successful Apple sign-in on a registered
+HTTPS site; ordinary localhost is not an Apple web Return URL.
+
+If sending contest reminders to hidden email addresses, keep the actual sender
+registered with Apple's private email relay and configure email authentication.
+The SDK integration does not change the reminder sender or relay setup.
 
 ### 5. App release, website build, and verification
 
@@ -130,8 +158,8 @@ No deployments or provider-console changes were performed during implementation.
 Verify on physical devices: iPhone Safari and Android Chrome, plus desktop
 Safari/Chrome. Cover Google, Apple Share My Email, Apple Hide My Email, first and
 repeat sign-in, cancellation/back navigation, a blocked popup, and an Instagram
-link opened in the external browser. Verify referral context survives the
-redirect and a repeat join doesn't change credit. Finally, complete onboarding
+link opened in the external browser. Verify referral context survives Google
+redirects and Apple popups and a repeat join doesn't change credit. Finally, complete onboarding
 with the same provider account and check the participant becomes DownloadedApp.
 Signing in with an unrelated Google account after Apple creates a different
 identity unless the providers have been explicitly linked.
@@ -144,7 +172,7 @@ npm run dev -- --port 5176
 ```
 
 The dev build defaults to Firebase's original auth domain for localhost popup
-sign-in. Real mobile redirect testing needs an HTTPS Firebase-hosted staging
+sign-in. Real Google mobile redirect testing needs an HTTPS Firebase-hosted staging
 site and a same-origin auth domain; localhost popups do not prove production
 redirect reliability. `.env.example` documents optional `VITE_FIREBASE_AUTH_DOMAIN`
 and `VITE_API_BASE_URL` overrides. Vite loads `.env.local` from this repo root.
@@ -157,5 +185,6 @@ expect browser storage restrictions to disappear.
 
 - [Firebase redirect best practices](https://firebase.google.com/docs/auth/web/redirect-best-practices)
 - [Firebase Google sign-in](https://firebase.google.com/docs/auth/web/google-signin)
+- [Apple JavaScript/native web sign-in](https://developer.apple.com/videos/play/wwdc2022/10122/)
 - [Firebase Apple sign-in](https://firebase.google.com/docs/auth/web/apple)
 - [Apple web configuration](https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/)

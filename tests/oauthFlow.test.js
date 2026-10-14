@@ -7,7 +7,7 @@ function storage() {
   return { getItem: (k) => values.get(k) ?? null, setItem: (k, v) => values.set(k, v), removeItem: (k) => values.delete(k) };
 }
 
-test("mobile uses a redirect and ordinary desktop uses a popup", () => {
+test("Google prefers redirect on mobile and popup on ordinary desktop", () => {
   assert.equal(prefersRedirect("Mozilla iPhone Safari"), true);
   assert.equal(prefersRedirect("Mozilla Android Chrome"), true);
   assert.equal(prefersRedirect("Mozilla Macintosh Chrome", 0), false);

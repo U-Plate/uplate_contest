@@ -102,6 +102,8 @@ export default function ContestTile({ contestId, onLoaded }) {
             onSignIn={(provider) => signIn.signIn(provider, { referredBy })}
             popupBlocked={signIn.popupBlocked}
             onContinueInTab={signIn.continueInTab}
+            appleStatus={signIn.appleStatus}
+            onRetryApple={signIn.retryApple}
             disabled={!contest.id}
           />
           {!isReferral && (

@@ -1,8 +1,10 @@
 import { initializeApp } from "firebase/app";
 import {
   GoogleAuthProvider, OAuthProvider, getAuth, getRedirectResult,
-  signInWithPopup, signInWithRedirect,
+  signInWithPopup, signInWithRedirect, signInWithCredential,
 } from "firebase/auth";
+import { createAppleSignIn } from "./appleSignIn.js";
+import { loadAppleSdk } from "./appleSdk.js";
 import { clearPendingAction, prefersRedirect, savePendingAction } from "./oauthFlow.js";
 
 // Public Firebase web configuration, shared with the phone app. Production
@@ -18,16 +20,18 @@ const app = initializeApp({
 });
 export const auth = getAuth(app);
 
-function providerFor(name) {
-  if (name === "google") return new GoogleAuthProvider();
-  if (name === "apple") {
-    const provider = new OAuthProvider("apple.com");
-    provider.addScope("email");
-    provider.addScope("name");
-    return provider;
-  }
-  throw new Error("Unsupported sign-in provider");
-}
+const appleSignIn = createAppleSignIn({
+  clientId: import.meta.env.VITE_APPLE_SERVICES_ID || "com.nrj.uplate.signin",
+  redirectURI: import.meta.env.VITE_APPLE_REDIRECT_URI || "https://contest.u-plate.com/",
+  crypto: window.crypto,
+  loadSdk: loadAppleSdk,
+  exchange: async ({ idToken, rawNonce }) => {
+    const credential = new OAuthProvider("apple.com").credential({ idToken, rawNonce });
+    const result = await signInWithCredential(auth, credential);
+    return result.user;
+  },
+});
+export const prepareAppleSignIn = () => appleSignIn.prepare();
 
 let redirectResult;
 export function finishRedirectSignIn() {
@@ -36,9 +40,13 @@ export function finishRedirectSignIn() {
 }
 
 export async function startSignIn(action, forceRedirect = false) {
-  const provider = providerFor(action.provider);
+  if (!["google", "apple"].includes(action.provider)) throw new Error("Unsupported sign-in provider");
   savePendingAction(sessionStorage, action);
   try {
+    // Apple always uses its own JS popup/native sheet. Never navigate to
+    // Firebase's handler, including when a browser requests a fallback.
+    if (action.provider === "apple") return await appleSignIn.signIn();
+    const provider = new GoogleAuthProvider();
     if (forceRedirect || prefersRedirect()) {
       await signInWithRedirect(auth, provider);
       return null; // The operation resumes after the browser returns.

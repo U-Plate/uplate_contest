@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { finishRedirectSignIn, startSignIn } from "./firebase.js";
+import { finishRedirectSignIn, startSignIn, prepareAppleSignIn } from "./firebase.js";
 import { clearPendingAction, readPendingAction, signInErrorMessage, createSubmitOnce } from "./oauthFlow.js";
 
 const submitOnce = createSubmitOnce();
 
 export function useContestSignIn(kind, contestId, submit) {
+  const [appleStatus, setAppleStatus] = useState("loading");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [popupBlocked, setPopupBlocked] = useState(false);
@@ -13,6 +14,26 @@ export function useContestSignIn(kind, contestId, submit) {
   submitRef.current = submit;
   const lastAction = useRef(null);
   const inFlight = useRef(false);
+
+  useEffect(() => {
+    let mounted = true;
+    prepareAppleSignIn().then(() => {
+      if (mounted) setAppleStatus("ready");
+    }).catch(() => {
+      if (mounted) setAppleStatus("failed");
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  async function retryApple() {
+    setAppleStatus("loading");
+    try {
+      await prepareAppleSignIn();
+      setAppleStatus("ready");
+    } catch {
+      setAppleStatus("failed");
+    }
+  }
 
   useEffect(() => {
     let mounted = true;
@@ -71,6 +92,7 @@ export function useContestSignIn(kind, contestId, submit) {
     } finally {
       inFlight.current = false;
       setBusy(false);
+      if (provider === "apple") await retryApple();
     }
   }
 
@@ -78,5 +100,5 @@ export function useContestSignIn(kind, contestId, submit) {
     const action = lastAction.current;
     return signIn(action.provider, action, true);
   };
-  return { busy, error, completed, signIn, popupBlocked, continueInTab };
+  return { busy, error, completed, signIn, popupBlocked, continueInTab, appleStatus, retryApple };
 }

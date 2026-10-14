@@ -156,6 +156,8 @@ export default function ReferrerCard() {
               onSignIn={handleSubmit}
               popupBlocked={signIn.popupBlocked}
               onContinueInTab={signIn.continueInTab}
+              appleStatus={signIn.appleStatus}
+              onRetryApple={signIn.retryApple}
               disabled={!contest?.id}
             />
           </>

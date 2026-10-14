@@ -47,6 +47,16 @@ export function clearPendingAction(storage) {
 
 export function signInErrorMessage(error) {
   switch (error?.code) {
+    case "apple/popup-blocked":
+      return "Allow popups for this website and try Apple sign-in again, or open this link in Safari or Chrome.";
+    case "apple/sdk-unavailable":
+    case "apple/not-ready":
+      return "Apple sign-in couldn't load. Check your connection and retry Apple sign-in.";
+    case "apple/secure-context-required":
+    case "apple/configuration-error":
+      return "Apple sign-in isn't configured for this website yet. Please try again later.";
+    case "apple/invalid-response":
+      return "Apple sign-in couldn't be verified. Please try again.";
     case "auth/popup-blocked":
       return "The sign-in window was blocked. Try continuing in this tab.";
     case "auth/unauthorized-domain":
