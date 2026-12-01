@@ -7,7 +7,7 @@ import { resolve } from 'path'
   const outDir = resolve(__dirname, 'dist')
   // https://vite.dev/config/
   export default defineConfig(({ mode }) => ({
-    plugins: [react(), { name: "competition-page-title", transformIndexHtml(html) { return mode === "competition" ? html.replace("Contest · UPlate", "Campus Competition · UPlate").replace('content="UPlate Contest"', 'content="Join your campus competition on UPlate. Track meals, hit your goals, and compete for prizes."') : html; } }],
+    plugins: [react(), { name: "competition-page-title", transformIndexHtml(html) { return (mode === "competition" || mode === "app-competition") ? html.replace("Contest · UPlate", "Campus Competition · UPlate").replace('content="UPlate Contest"', 'content="Join your campus competition on UPlate. Track meals, hit your goals, and compete for prizes."') : html; } }],
     root,
     envDir: resolve(__dirname),
     publicDir: resolve(__dirname, 'public'),
@@ -16,7 +16,7 @@ import { resolve } from 'path'
         "@": resolve(__dirname, "./src"),
       },
     },
-    base: '/',
+    base: mode === 'app-contest' ? '/contest/' : mode === 'app-competition' ? '/competition/' : '/',
     build: {
       outDir,
       emptyOutDir: true,

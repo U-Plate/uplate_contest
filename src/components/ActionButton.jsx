@@ -24,9 +24,9 @@ export default function ActionButton({
       onClick={handlePress}
       {...external_props}
     >
-      <span className="action__icon" aria-hidden="true">
+      {Icon && <span className="action__icon" aria-hidden="true">
         <Icon />
-      </span>
+      </span>}
       <span className="action__label">{label}</span>
       <ChevronIcon className="action__chevron" />
     </a>

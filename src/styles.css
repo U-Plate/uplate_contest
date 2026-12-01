@@ -26,6 +26,7 @@
     "Segoe UI", Roboto, sans-serif;
   --font-display:
     "Fraunces", "Georgia", ui-serif, serif;
+
   /* Provider sign-in buttons. These are fixed by Google's and Apple's brand
      guidelines, not by the UPlate palette — Google requires the color "G" on a
      white/neutral fill with a #747775 stroke, Apple allows only a black or
@@ -140,17 +141,13 @@ a {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
   border-radius: 10px;
   background-color: #ffffff;
-  background-image: url("https://i.postimg.cc/MGw9xFRg/UPlate(1).png");
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
+  object-fit: cover;
   box-shadow:
     inset 0 0 0 1px rgba(148, 176, 218, 0.4),
     var(--shadow-sm);
@@ -489,6 +486,30 @@ a {
   color: var(--accent-strong);
   font-size: 13px;
   font-weight: 500;
+}
+
+.contest-join-form {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contest-button--join {
+  width: 100%;
+  margin-top: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ============ OAuth sign-in buttons (contest join / friend & referral links) ============ */
@@ -887,3 +908,79 @@ a {
   font-weight: 500;
   font-family: monospace;
 }
+
+/* Native competition detail layout, scoped to invitation pages. */
+body:has(.competition-page) { background: linear-gradient(165deg, oklch(98% 0.012 260), oklch(91% 0.045 260)); align-items: flex-start; padding: 28px 20px; }
+.shell:has(.competition-page) { max-width: 520px; }
+.competition-page { width: 100%; color: oklch(16% 0.008 260); font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+.competition-page .brand-header { margin-bottom: 28px; }
+.competition-page .brand-name { color: inherit; font-size: 19px; }
+.competition-page .brand-line { font-size: 11px; }
+.competition-content { display: flex; flex-direction: column; }
+.competition-hero { background: oklch(99.9% 0.001 260); border: 1px solid oklch(91% 0.006 260); border-radius: 24px; overflow: hidden; }
+.competition-heading { padding: 24px 20px; }
+.competition-status { color: oklch(54% 0.08 260); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; margin: 0 0 14px; }
+.competition-title-row { display: flex; align-items: center; gap: 16px; }
+.competition-title-row h1 { flex: 1; min-width: 0; font-size: 30px; font-weight: 800; line-height: 1.16; letter-spacing: -.035em; overflow-wrap: anywhere; margin: 0; }
+.competition-logo { width: 88px; height: 88px; flex-shrink: 0; object-fit: contain; border-radius: 50%; border: 1px solid oklch(92% 0.005 260); background: oklch(99.9% 0.001 260); }
+.competition-subtitle { font-size: 15px; line-height: 1.45; margin: 15px 0 0; }
+.competition-prize { display: flex; align-items: center; gap: 16px; margin: 0 20px; padding: 22px 0; border-top: 1px solid oklch(91% 0.006 260); }
+.competition-prize svg { width: 30px; height: 30px; color: var(--accent); flex-shrink: 0; }
+.competition-prize p { font-size: 14px; margin: 0 0 4px; }
+.competition-prize h2 { font-size: 22px; line-height: 1.25; letter-spacing: -.025em; font-weight: 800; margin: 0; overflow-wrap: anywhere; }
+.competition-facts { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding: 25px 16px 28px; border-bottom: 1px solid var(--accent-line); }
+.competition-facts > div { flex: 1; }
+.competition-facts dt { font-size: 13px; margin-bottom: 6px; }
+.competition-facts dd { font-size: 20px; font-weight: 750; margin: 0; letter-spacing: -.02em; }
+.competition-signin { padding: 26px 4px 0; }
+.competition-signin h2 { font-size: 25px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 8px; }
+.competition-signin-copy { font-size: 15px; line-height: 1.5; margin: 0; }
+.competition-account-note { color: oklch(45% 0.035 260); font-size: 13px; line-height: 1.5; margin: 16px 0 0; }
+.competition-page .oauth-button { min-height: 50px; border-radius: 15px; }
+.competition-page .oauth-button:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 3px; }
+.competition-page .contest-error { margin-top: 12px; }
+.competition-page .card-footer { margin-top: 28px; }
+.competition-closed { text-align: center; padding: 20px 0; font-weight: 600; }
+@media (max-width: 360px) {
+  body:has(.competition-page) { padding: 20px 14px; }
+  .competition-title-row h1 { font-size: 26px; }
+  .competition-logo { width: 66px; height: 66px; }
+  .competition-heading { padding: 20px 16px; }
+  .competition-prize { margin: 0 16px; }
+}
+
+.competition-ready-mark {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: oklch(93% 0.035 260);
+  color: oklch(48% 0.09 260);
+}
+.competition-ready-mark svg { width: 25px; height: 25px; }
+.competition-ready-title {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.16;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+.competition-ready-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 20px;
+  padding: 22px 0;
+  border-top: 1px solid oklch(91% 0.006 260);
+}
+.competition-ready-summary .competition-logo { width: 60px; height: 60px; }
+.competition-ready-summary > div { min-width: 0; }
+.competition-ready-summary h2 { margin: 0; font-size: 19px; line-height: 1.3; font-weight: 750; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.competition-ready-summary p { margin: 6px 0 0; font-size: 13px; color: oklch(45% 0.035 260); }
+.competition-ready-next { padding: 26px 4px 0; }
+.competition-ready-next h2 { font-size: 25px; font-weight: 800; letter-spacing: -.03em; margin: 0 0 8px; }
+.competition-ready-next .actions { margin-top: 22px; }
+.competition-ready-next .action--primary { background: oklch(19% 0.012 260); border-radius: 16px; box-shadow: none; }
+.competition-ready-next .action--primary:hover { background: oklch(27% 0.025 260); }

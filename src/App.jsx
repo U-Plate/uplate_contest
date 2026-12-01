@@ -11,7 +11,7 @@ function LegacyContestRedirect() {
 }
 
 export default function App() {
-  if (import.meta.env.MODE === "competition" || window.location.hostname === "competition.u-plate.com") return <main className="page shell"><CompetitionInviteCard /></main>;
+  if ((import.meta.env.MODE === "competition" || import.meta.env.MODE === "app-competition") || window.location.hostname === "competition.u-plate.com") return <main className="page shell"><CompetitionInviteCard /></main>;
   return (
     <ContestsProvider>
       <main className="page shell">

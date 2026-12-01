@@ -66,7 +66,7 @@ export default function ReferrerCard() {
       referredBy: email,
       ref: firstName(action.name),
     });
-    return `${window.location.origin}/?${params}`;
+    return `${window.location.origin}${import.meta.env.BASE_URL}?${params}`;
   });
   const submitting = signIn.busy;
   const referralLink = signIn.completed?.result;
