@@ -17,7 +17,7 @@ export default function CompetitionInviteCard() {
   const [competition, setCompetition] = useState(null);
   const [error, setError] = useState("");
   const signIn = useContestSignIn("competition", `${beta ? "beta:" : ""}${school}:${id}`, async () => {
-    const result = await api.postAuthenticated(`/deferredLinks/competitionCreate?${new URLSearchParams({ competitionID: id, school })}`, {});
+    const result = await api.postAuthenticated(`/deferredLinks/competitionCreate?${new URLSearchParams({ competitionID: id, school, src: params.get("src")?.match(/^[A-Za-z0-9_-]{1,48}$/)?.[0] || "" })}`, {});
     if (!result.status) throw new Error("Could not save invitation");
   });
   useEffect(() => {
